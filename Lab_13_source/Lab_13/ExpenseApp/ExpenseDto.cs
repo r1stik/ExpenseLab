@@ -1,0 +1,1 @@
+public record ExpenseDto(int Id,string Title,decimal Amount,DateTime Date,string Category,string Account);
