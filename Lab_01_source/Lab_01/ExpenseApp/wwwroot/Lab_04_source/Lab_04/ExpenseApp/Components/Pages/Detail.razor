@@ -1,0 +1,9 @@
+@page "/expense/{Id:int}"
+@page "/expense/delete/{Id:int}"
+@inject IDbContextFactory<AppDb> Factory
+@inject NavigationManager Nav
+@inject ILogger<Detail> Logger
+<PageTitle>Деталі операції</PageTitle>
+@if(Item==null){<p>Запис не знайдено.</p>}else{<h1>@(Deleting?"Видалити операцію?":"Деталі")</h1><p>@Item.Title — @Item.Amount грн</p>@if(Deleting){<form method="post" @formname="delete" @onsubmit="Delete"><AntiforgeryToken/><button>Видалити</button></form>}}
+<a href="/expenses">Назад</a>
+@code{[Parameter]public int Id{get;set;} Expense? Item;bool Deleting=>Nav.Uri.Contains("/delete/");protected override async Task OnInitializedAsync(){await using var db=await Factory.CreateDbContextAsync();Item=await db.Expenses.FirstOrDefaultAsync(x=>x.Id==Id);}async Task Delete(){await using var db=await Factory.CreateDbContextAsync();var x=await db.Expenses.FindAsync(Id);if(x!=null){db.Remove(x);await db.SaveChangesAsync();Logger.LogInformation("Видалено операцію {Id}",Id);}Nav.NavigateTo("/expenses?saved=true");}}
