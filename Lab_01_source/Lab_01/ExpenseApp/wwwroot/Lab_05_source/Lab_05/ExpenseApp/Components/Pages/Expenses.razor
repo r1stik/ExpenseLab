@@ -1,6 +1,0 @@
-@page "/expenses"
-@inject IDbContextFactory<AppDb> Factory
-<h1>Операції</h1><a href="/expense/new">Додати</a>
-@foreach(var x in Rows){<p><ExpenseCard Item="x" ShowDate="true"/> <a href="/expense/@x.Id">Деталі</a> | <a href="/expense/edit/@x.Id">Редагувати</a> | <a href="/expense/delete/@x.Id">Видалити</a></p>}
-@if(Current>1){<a href="/expenses?page=@(Current-1)">Попередня</a>} @if(More){<a href="/expenses?page=@(Current+1)">Наступна</a>}
-@code{[SupplyParameterFromQuery] public int? Page{get;set;} int Current=>Math.Max(1,Page??1);bool More;List<Expense> Rows=new();protected override async Task OnParametersSetAsync(){await using var db=await Factory.CreateDbContextAsync();Rows=await db.Expenses.OrderBy(x=>x.Id).Skip((Current-1)*10).Take(11).ToListAsync();More=Rows.Count>10;if(More)Rows.RemoveAt(10);}}

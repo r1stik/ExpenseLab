@@ -1,2 +1,0 @@
-<article class="card"><strong>@Item.Title</strong> — @Item.Amount.ToString("N2") грн @if(ShowDate){<span> (@Item.Date.ToString("dd.MM.yyyy"))</span>} @if(ShowNote){<p>@Item.Note</p>}</article>
-@code { [Parameter,EditorRequired] public Expense Item {get;set;}=new(); [Parameter] public bool ShowDate {get;set;}=true; [Parameter] public bool ShowNote {get;set;} }
