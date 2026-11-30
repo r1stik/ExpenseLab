@@ -1,0 +1,14 @@
+@base = http://localhost:5080
+GET {{base}}/api/expenses
+
+###
+GET {{base}}/api/expenses/1
+
+###
+GET {{base}}/api/expenses/999999
+
+###
+GET {{base}}/api/summary
+
+###
+GET {{base}}/openapi/v1.json

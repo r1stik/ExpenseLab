@@ -1,0 +1,8 @@
+@page "/accounts"
+@inject IDbContextFactory<AppDb> Factory
+@inject NavigationManager Nav
+<PageTitle>Рахунки</PageTitle><h1>Рахунки</h1><p>@Error</p>
+@foreach(var x in Rows){<p>@x.Name — <a href="/accounts?id=@x.Id">Редагувати / видалити</a></p>}
+<EditForm Model="Item" FormName="lookup" OnValidSubmit="Save"><DataAnnotationsValidator/><ValidationSummary/><label>Назва <InputText @bind-Value="Item.Name"/></label><button>Зберегти</button></EditForm>
+@if(Id.HasValue){<form method="post" @formname="remove" @onsubmit="Remove"><AntiforgeryToken/><button>Видалити</button></form>}
+@code{[SupplyParameterFromQuery]public int? Id{get;set;} [SupplyParameterFromForm]public Account? Item{get;set;} List<Account> Rows=new();string? Error;protected override async Task OnInitializedAsync(){await using var db=await Factory.CreateDbContextAsync();Rows=await db.Accounts.ToListAsync();Item??=Rows.FirstOrDefault(x=>x.Id==Id)??new();}async Task Save(){if(Item==null)return;await using var db=await Factory.CreateDbContextAsync();Item.Id=Id??0;if(Id.HasValue)db.Update(Item);else db.Add(Item);await db.SaveChangesAsync();Nav.NavigateTo("/accounts");}async Task Remove(){await using var db=await Factory.CreateDbContextAsync();var x=await db.Accounts.FindAsync(Id);if(x==null)return;db.Remove(x);try{await db.SaveChangesAsync();Nav.NavigateTo("/accounts");}catch(DbUpdateException){Error="Запис використовується в операціях.";}}}

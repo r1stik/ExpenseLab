@@ -1,0 +1,11 @@
+@page "/expenses"
+@inject IDbContextFactory<AppDb> Factory
+@inject IConfiguration Config
+<PageTitle>Операції</PageTitle><h1>Операції</h1><a href="/expense/new">Додати</a>
+@if(Saved==true){<p role="status">Зміни збережено.</p>}
+<form method="get" action="/expenses"><input name="q" value="@Q" placeholder="Пошук"/><select name="category"><option value="">Усі категорії</option>@foreach(var c in Categories){<option value="@c.Id" selected="@(Category==c.Id)">@c.Name</option>}</select><select name="sort"><option value="date" selected="@(Sort!="amount")">За датою</option><option value="amount" selected="@(Sort=="amount")">За сумою</option></select><button>Знайти</button></form>
+@if(Rows.Count==0){<p>Записів немає.</p>}
+@foreach(var x in Rows){<div class="card"><ExpenseCard Item="x" ShowDate="true"/><p>@x.Category?.Name / @x.Account?.Name</p><a href="/expense/@x.Id">Деталі</a> | <a href="/expense/edit/@x.Id">Редагувати</a> | <a href="/expense/delete/@x.Id">Видалити</a></div>}
+@if(Current>1){<a href="@Url(Current-1)">Попередня</a>} <span>Сторінка @Current</span> @if(More){<a href="@Url(Current+1)">Наступна</a>}
+@code { [SupplyParameterFromQuery] public string? Q{get;set;} [SupplyParameterFromQuery] public int? Category{get;set;} [SupplyParameterFromQuery] public string? Sort{get;set;} [SupplyParameterFromQuery] public int? Page{get;set;} [SupplyParameterFromQuery] public bool? Saved{get;set;} List<Expense> Rows=new(); List<Category> Categories=new(); int Current=>Math.Max(1,Page??1); bool More; string Url(int p)=>$"/expenses?q={Uri.EscapeDataString(Q??"")}&category={Category}&sort={Sort}&page={p}";
+protected override async Task OnParametersSetAsync(){await using var db=await Factory.CreateDbContextAsync();Categories=await db.Categories.ToListAsync();var q=db.Expenses.Include(x=>x.Category).Include(x=>x.Account).AsNoTracking();if(!string.IsNullOrWhiteSpace(Q)){var s=Q.Trim().ToUpperInvariant();q=q.Where(x=>x.SearchText.Contains(s));}if(Category.HasValue)q=q.Where(x=>x.CategoryId==Category);q=Sort=="amount"?q.OrderByDescending(x=>x.Amount).ThenBy(x=>x.Id):q.OrderByDescending(x=>x.Date).ThenBy(x=>x.Id);int size=Config.GetValue("App:PageSize",10);Rows=await q.Skip((Current-1)*size).Take(size+1).ToListAsync();More=Rows.Count>size;if(More)Rows.RemoveAt(size);}}

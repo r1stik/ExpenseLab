@@ -1,0 +1,5 @@
+@page "/summary"
+@inject IDbContextFactory<AppDb> Factory
+<PageTitle>Зведення</PageTitle><h1>Зведення</h1>
+@if(Data==null||Data.Categories.Count==0){<p>Немає даних для зведення.</p>}else{<h2>За категоріями</h2><table><thead><tr><th>Категорія</th><th>Кількість</th><th>Сума</th></tr></thead><tbody>@foreach(var x in Data.Categories){<tr><td>@x.Name</td><td>@x.Count</td><td>@x.Total</td></tr>}<tr><th>Разом</th><th>@Data.Categories.Sum(x=>x.Count)</th><th>@Data.Total</th></tr></tbody></table><h2>За місяцями</h2><table>@foreach(var x in Data.Months){<tr><td>@x.Name</td><td>@x.Count</td><td>@x.Total</td></tr>}</table>}
+@code{SummaryResult? Data;protected override async Task OnInitializedAsync(){await using var db=await Factory.CreateDbContextAsync();Data=await Summary.Calculate(db.Expenses);}}
